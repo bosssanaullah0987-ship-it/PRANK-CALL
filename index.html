@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b1118">
+<title>Prank Call Pro</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #0b1118;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+main {
+  max-width: 480px;
+  margin: auto;
+  padding: 20px 16px;
+}
+
+.head {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.head h1 {
+  margin: 6px 0 4px;
+  color: #10b981;
+  font-size: 24px;
+  letter-spacing: 1.5px;
+}
+
+.card {
+  background: #131c27;
+  border: 1px solid #243344;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: #e2e8f0;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-top: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  background: #0a1017;
+  color: #ffffff;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #10b981;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #10b981;
+  color: #052e16;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.alt {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.note {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.call-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, #162436 0%, #090e14 100%);
+  z-index: 50;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 50px 24px 45px;
+  text-align: center;
+}
+
+.caller-info {
+  margin-top: 20px;
+}
+
+.call-tag {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: #34d399;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.avatar-ring {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 2px solid #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
+  70% { box-shadow: 0 0 0 22px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+#callerName {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+#callerNumber {
+  color: #94a3b8;
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+#callTimer {
+  font-size: 18px;
+  color: #34d399;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.in-call-grid {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 300px;
+  margin: 0 auto 24px;
+}
+
+.grid-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.grid-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.grid-label {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+.call-actions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  max-width: 320px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.circle-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: white;
+  margin: 0;
+  cursor: pointer;
+}
+
+.btn-decline {
+  background: #ef4444;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+
+.btn-answer {
+  background: #10b981;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.lock-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #05080c;
+  z-index: 100;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.lock-time {
+  font-size: 54px;
+  font-weight: 300;
+  margin-bottom: 6px;
+}
+
+.lock-box {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 30px;
+}
+
+.lock-box input {
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 8px;
+}
+
+.status-bar {
+  background: #0a1017;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #94a3b8;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+  <header class="head">
+    <div style="font-size:38px">📞</div>
+    <h1>PRANK CALL PRO</h1>
+    <p class="note">Custom Incoming Call & Lock Screen</p>
+  </header>
+
+  <section class="card">
+    <h2>কল সেটআপ করুন</h2>
+
+    <label>কলারের নাম</label>
+    <input id="caller" value="Boss" placeholder="নাম লিখুন">
+
+    <label>মোবাইল নম্বর</label>
+    <input id="number" value="+880 1711-000000" placeholder="নম্বর লিখুন">
+
+    <label>কতক্ষণ পর কল আসবে?</label>
+    <select id="delay">
+      <option value="0">এখনই (০ সেকেন্ড)</option>
+      <option value="5">৫ সেকেন্ড পর</option>
+      <option value="10">১০ সেকেন্ড পর</option>
+      <option value="30">৩০ সেকেন্ড পর</option>
+    </select>
+
+    <label>স্ক্রিন আনলক পিন (৪-৮ সংখ্যা)</label>
+    <input id="pin" value="1234" inputmode="numeric" maxlength="8">
+
+    <label style="display:flex; align-items:center; gap:8px; margin-top:14px; color:#e2e8f0;">
+      <input type="checkbox" id="autoLock" style="width:auto; margin:0;">
+      কল কাটার সাথে সাথে লক স্ক্রিন চালু হবে
+    </label>
+
+    <button id="start">কল সিডিউল করুন</button>
+    <div class="status-bar" id="log">প্রস্তুত আছে</div>
+  </section>
+
+  <section class="card">
+    <h2>কুইক কন্ট্রোল</h2>
+    <button class="alt" id="showLock">এখনই লক স্ক্রিন চালু করুন</button>
+  </section>
+</main>
+
+<div class="call-screen" id="callScreen">
+  <div class="caller-info">
+    <div class="call-tag" id="callTag">Incoming Call</div>
+    <div class="avatar-ring" id="avatarRing">👤</div>
+    <h2 id="callerName">Boss</h2>
+    <div id="callerNumber">+880 1711-000000</div>
+    <div id="callTimer">Ringing...</div>
+  </div>
+
+  <div>
+    <div class="in-call-grid" id="inCallGrid">
+      <div>
+        <div class="grid-btn" onclick="this.classList.toggle('active')">🔇</div>
+        <div class="grid-label">Mute</div>
+      </div>
+      <div>
+        <div class="grid-btn" onclick="this.classList.toggle('active')">⌨️</div>
+        <div class="grid-label">Keypad</div>
+      </div>
+      <div>
+        <div class="grid-btn" onclick="this.classList.toggle('active')">🔊</div>
+        <div class="grid-label">Speaker</div>
+      </div>
+    </div>
+
+    <div class="call-actions">
+      <button class="circle-btn btn-decline" id="decline">📵</button>
+      <button class="circle-btn btn-answer" id="answer">📞</button>
+    </div>
+  </div>
+</div>
+
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-time" id="clock">12:00</div>
+  <div style="color:#94a3b8; font-size:14px;">System Locked • Enter PIN</div>
+
+  <div class="lock-box">
+    <input id="unlockCode" type="password" inputmode="numeric" placeholder="••••">
+    <button id="unlock">আনলক করুন</button>
+    <p id="unlockMsg" style="color:#ef4444; font-size:14px; margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let pin = '1234';
+let ringInterval = null;
+let timerInterval = null;
+let delayTimeout = null;
+let seconds = 0;
+let audioCtx = null;
+
+function playRingPulse() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(440, now);
+    osc2.frequency.setValueAtTime(480, now);
+
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 1.2);
+    osc2.stop(now + 1.2);
+  } catch (e) {}
+
+  if (navigator.vibrate) {
+    navigator.vibrate([500, 300, 500]);
+  }
+}
+
+function startRinging() {
+  playRingPulse();
+  ringInterval = setInterval(playRingPulse, 2200);
+}
+
+function stopRinging() {
+  clearInterval(ringInterval);
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+
+function enterFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}
+
+function triggerIncomingCall() {
+  enterFullscreen();
+  $('callerName').textContent = $('caller').value.trim() || 'Unknown Caller';
+  $('callerNumber').textContent = $('number').value.trim() || 'Private Number';
+  $('callTag').textContent = 'Incoming Call';
+  $('callTimer').textContent = 'Ringing...';
+  $('answer').style.display = 'flex';
+  $('inCallGrid').style.display = 'none';
+  $('avatarRing').style.animation = 'pulse 1.6s infinite';
+  $('callScreen').style.display = 'flex';
+  startRinging();
+}
+
+$('start').onclick = () => {
+  pin = $('pin').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) {
+    $('log').textContent = 'পিন অবশ্যই ৪ থেকে ৮ সংখ্যার হতে হবে।';
+    return;
+  }
+
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  clearTimeout(delayTimeout);
+  const waitSec = parseInt($('delay').value, 10);
+
+  if (waitSec === 0) {
+    triggerIncomingCall();
+    $('log').textContent = 'কল চলছে...';
+  } else {
+    $('log').textContent = `${waitSec} সেকেন্ড পর কল আসবে...`;
+    delayTimeout = setTimeout(() => {
+      triggerIncomingCall();
+      $('log').textContent = 'কল সম্পন্ন হয়েছে।';
+    }, waitSec * 1000);
+  }
+};
+
+$('answer').onclick = () => {
+  stopRinging();
+  $('callTag').textContent = 'Connected';
+  $('answer').style.display = 'none';
+  $('inCallGrid').style.display = 'grid';
+  $('avatarRing').style.animation = 'none';
+
+  seconds = 0;
+  $('callTimer').textContent = '00:00';
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    $('callTimer').textContent = `${m}:${s}`;
+  }, 1000);
+};
+
+$('decline').onclick = () => {
+  stopRinging();
+  clearInterval(timerInterval);
+  $('callScreen').style.display = 'none';
+  $('log').textContent = 'কল শেষ হয়েছে।';
+
+  if ($('autoLock').checked) {
+    openLockScreen();
+  }
+};
+
+function openLockScreen() {
+  enterFullscreen();
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  $('unlockCode').value = '';
+  $('unlockMsg').textContent = '';
+  $('lockScreen').style.display = 'flex';
+}
+
+$('showLock').onclick = () => {
+  pin = $('pin').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) {
+    $('log').textContent = 'আগে সঠিক ৪-৮ সংখ্যার পিন দিন।';
+    return;
+  }
+  openLockScreen();
+};
+
+$('unlock').onclick = () => {
+  if ($('unlockCode').value === pin) {
+    $('lockScreen').style.display = 'none';
+    $('log').textContent = 'স্ক্রিন আনলক হয়েছে।';
+  } else {
+    $('unlockMsg').textContent = 'ভুল পিন কোড! আবার চেষ্টা করুন।';
+    if (navigator.vibrate) navigator.vibrate(200);
+  }
+};
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+  </html>
