@@ -1,0 +1,25 @@
+{
+  "name": "Prank Call Pro",
+  "short_name": "Prank Call",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118",
+  "description": "Realistic Incoming Call and Screen Lock Simulator",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2310b981'/%3E%3Cpath fill='%23ffffff' d='M364.8 313.6c-22.4-19.2-44.8-32-67.2-12.8l-16 12.8c-12.8 9.6-35.2 3.2-64-25.6s-35.2-51.2-25.6-64l12.8-16c19.2-22.4 6.4-44.8-12.8-67.2l-16-19.2c-19.2-22.4-41.6-25.6-64-6.4l-19.2 16c-19.2 16-28.8 44.8-22.4 76.8 9.6 51.2 44.8 105.6 92.8 153.6s102.4 83.2 153.6 92.8c32 6.4 60.8-3.2 76.8-22.4l16-19.2c19.2-22.4 16-44.8-6.4-64l-19.2-16z'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2310b981'/%3E%3Cpath fill='%23ffffff' d='M364.8 313.6c-22.4-19.2-44.8-32-67.2-12.8l-16 12.8c-12.8 9.6-35.2 3.2-64-25.6s-35.2-51.2-25.6-64l12.8-16c19.2-22.4 6.4-44.8-12.8-67.2l-16-19.2c-19.2-22.4-41.6-25.6-64-6.4l-19.2 16c-19.2 16-28.8 44.8-22.4 76.8 9.6 51.2 44.8 105.6 92.8 153.6s102.4 83.2 153.6 92.8c32 6.4 60.8-3.2 76.8-22.4l16-19.2c19.2-22.4 16-44.8-6.4-64l-19.2-16z'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
