@@ -245,7 +245,7 @@ button:active {
   position: fixed;
   inset: 0;
   background: #05080c;
-  z-index: 100;
+  z-index: 9999;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -289,7 +289,7 @@ button:active {
   <header class="head">
     <div style="font-size:38px">📞</div>
     <h1>PRANK CALL PRO</h1>
-    <p class="note">Custom Incoming Call & Lock Screen</p>
+    <p class="note">Incoming Call & PIN Lock Overlay</p>
   </header>
 
   <section class="card">
@@ -313,6 +313,11 @@ button:active {
     <input id="pin" value="1234" inputmode="numeric" maxlength="8">
 
     <label style="display:flex; align-items:center; gap:8px; margin-top:14px; color:#e2e8f0;">
+      <input type="checkbox" id="lockOnAnswer" style="width:auto; margin:0;" checked>
+      কল ধরার পর স্ক্রিন লক হয়ে থাকবে (পিন ছাড়া খুলবে না)
+    </label>
+
+    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; color:#e2e8f0;">
       <input type="checkbox" id="autoLock" style="width:auto; margin:0;">
       কল কাটার সাথে সাথে লক স্ক্রিন চালু হবে
     </label>
@@ -361,10 +366,10 @@ button:active {
 
 <div class="lock-screen" id="lockScreen">
   <div class="lock-time" id="clock">12:00</div>
-  <div style="color:#94a3b8; font-size:14px;">System Locked • Enter PIN</div>
+  <div style="color:#94a3b8; font-size:14px;">Screen Locked • সঠিক PIN না দিলে খুলবে না</div>
 
   <div class="lock-box">
-    <input id="unlockCode" type="password" inputmode="numeric" placeholder="••••">
+    <input id="unlockCode" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
     <button id="unlock">আনলক করুন</button>
     <p id="unlockMsg" style="color:#ef4444; font-size:14px; margin-top:10px;"></p>
   </div>
@@ -374,11 +379,21 @@ button:active {
 const $ = id => document.getElementById(id);
 
 let pin = '1234';
+let isLocked = false;
 let ringInterval = null;
 let timerInterval = null;
 let delayTimeout = null;
 let seconds = 0;
 let audioCtx = null;
+
+// Trap browser back button while locked
+history.pushState(null, null, location.href);
+window.addEventListener('popstate', () => {
+  history.pushState(null, null, location.href);
+  if (isLocked) {
+    $('unlockMsg').textContent = 'লক অবস্থায় পেছনে যাওয়া যাবে না। PIN দিন।';
+  }
+});
 
 function playRingPulse() {
   try {
@@ -474,12 +489,20 @@ $('answer').onclick = () => {
 
   seconds = 0;
   $('callTimer').textContent = '00:00';
+  clearInterval(timerInterval);
   timerInterval = setInterval(() => {
     seconds++;
     const m = String(Math.floor(seconds / 60)).padStart(2, '0');
     const s = String(seconds % 60).padStart(2, '0');
     $('callTimer').textContent = `${m}:${s}`;
   }, 1000);
+
+  // কল রিসিভ করার পরপরই লক স্ক্রিন সক্রিয় হবে (কল টাইমার পেছনে চলতে থাকবে)
+  if ($('lockOnAnswer').checked) {
+    setTimeout(() => {
+      openLockScreen();
+    }, 600);
+  }
 };
 
 $('decline').onclick = () => {
@@ -494,12 +517,15 @@ $('decline').onclick = () => {
 };
 
 function openLockScreen() {
+  pin = $('pin').value.trim() || pin;
+  isLocked = true;
   enterFullscreen();
   const now = new Date();
   $('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   $('unlockCode').value = '';
   $('unlockMsg').textContent = '';
   $('lockScreen').style.display = 'flex';
+  $('unlockCode').focus();
 }
 
 $('showLock').onclick = () => {
@@ -512,12 +538,18 @@ $('showLock').onclick = () => {
 };
 
 $('unlock').onclick = () => {
-  if ($('unlockCode').value === pin) {
+  const entered = $('unlockCode').value.trim();
+  if (entered === pin) {
+    isLocked = false;
     $('lockScreen').style.display = 'none';
-    $('log').textContent = 'স্ক্রিন আনলক হয়েছে।';
+    $('unlockMsg').textContent = '';
+    $('log').textContent = 'সঠিক PIN দেওয়া হয়েছে—স্ক্রিন আনলক হয়েছে।';
   } else {
-    $('unlockMsg').textContent = 'ভুল পিন কোড! আবার চেষ্টা করুন।';
-    if (navigator.vibrate) navigator.vibrate(200);
+    isLocked = true;
+    $('lockScreen').style.display = 'flex';
+    $('unlockMsg').textContent = 'ভুল PIN! সঠিক পিন না দিলে লক খুলবে না।';
+    $('unlockCode').value = '';
+    if (navigator.vibrate) navigator.vibrate(250);
   }
 };
 
@@ -529,4 +561,4 @@ if ('serviceWorker' in navigator) {
 </script>
 
 </body>
-  </html>
+      </html>
